@@ -15,3 +15,13 @@ GET http://localhost:3000/asset
 
 ### Voir une montre (remplace l'UUID après avoir créé)
 GET http://localhost:3000/asset/COLLE-UUID-ICI
+
+
+
+### Générer une session QR pour une montre
+POST http://localhost:3000/session
+Content-Type: application/json
+
+{
+  "assetId": "COLLE-UUID-DE-TA-MONTRE-ICI"
+}
