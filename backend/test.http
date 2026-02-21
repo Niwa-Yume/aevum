@@ -1,0 +1,17 @@
+### Créer une montre
+POST http://localhost:3000/asset
+Content-Type: application/json
+
+{
+  "brand": "Rolex",
+  "model": "Submariner",
+  "serial": "SN-001",
+  "year": 2021,
+  "ownerId": "alice@test.com"
+}
+
+### Lister toutes les montres
+GET http://localhost:3000/asset
+
+### Voir une montre (remplace l'UUID après avoir créé)
+GET http://localhost:3000/asset/COLLE-UUID-ICI

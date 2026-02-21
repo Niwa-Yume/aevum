@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// La montre elle-même
+model Asset {
+  id          String   @id @default(uuid())
+  brand       String // ex: Rolex
+  model       String // ex: Submariner
+  serial      String   @unique // numéro de série
+  year        Int? // année de fabrication
+  description String?
+  ownerId     String // qui possède la montre (nom/email simple pour l'instant)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  sessions  Session[]
+  events    Event[]
+  transfers Transfer[]
+}
+
+// Une session d'authentification (nonce + QR code)
+model Session {
+  id        String   @id @default(uuid())
+  assetId   String
+  nonce     String   @unique // valeur aléatoire unique
+  signature String // signature ECDSA du serveur
+  used      Boolean  @default(false) // a-t-il déjà été scanné ?
+  expiresAt DateTime // maintenant + 30 secondes
+  createdAt DateTime @default(now())
+
+  asset Asset @relation(fields: [assetId], references: [id])
+}
+
+// Historique de la montre (entretien, réparation, etc.)
+model Event {
+  id          String    @id @default(uuid())
+  assetId     String
+  type        EventType
+  description String?
+  performedBy String? // atelier ou personne
+  date        DateTime  @default(now())
+
+  asset Asset @relation(fields: [assetId], references: [id])
+}
+
+enum EventType {
+  MAINTENANCE
+  REPAIR
+  CERTIFICATION
+  OTHER
+}
+
+// Transfert de propriété
+model Transfer {
+  id            String   @id @default(uuid())
+  assetId       String
+  fromOwner     String
+  toOwner       String
+  transferredAt DateTime @default(now())
+  note          String?
+
+  asset Asset @relation(fields: [assetId], references: [id])
+}
