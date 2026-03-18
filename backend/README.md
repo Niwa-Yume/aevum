@@ -1,98 +1,103 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# AEVUM Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Backend API du MVP AEVUM (passeport digital horloger), construit avec NestJS, Prisma et PostgreSQL.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Vue d'ensemble
 
-## Description
+Le backend orchestre aujourd'hui deux zones fonctionnelles:
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- `asset`: endpoints CRUD scaffoldes (placeholder, non relies a la base).
+- `session`: creation d'une session QR courte avec nonce signe ECDSA et expiration a 30 secondes.
 
-## Project setup
+Le coeur metier actif est la creation de session (`POST /session`), avec verification de l'existence d'un `Asset` avant emission.
 
-```bash
-$ npm install
-```
+## Stack technique
 
-## Compile and run the project
+- Node.js + TypeScript
+- NestJS 11
+- Prisma 7 + `@prisma/adapter-pg`
+- PostgreSQL
+- Crypto natif Node (`crypto`) pour ECDSA
 
-```bash
-# development
-$ npm run start
+## Architecture rapide
 
-# watch mode
-$ npm run start:dev
+- Entree module: `src/app.module.ts`
+- Flux session: `src/session/session.controller.ts` -> `src/session/session.service.ts`
+- Signature ECDSA: `src/crypto/crypto.service.ts`
+- Acces DB: `prisma/prisma.service.ts` + `prisma/schema.prisma`
 
-# production mode
-$ npm run start:prod
-```
+Modeles Prisma disponibles: `Asset`, `Session`, `Event`, `Transfer`.
 
-## Run tests
+## Prerequis
+
+- Node.js 20+
+- PostgreSQL accessible localement ou distant
+- Variables d'environnement configurees
+
+## Installation
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+cd backend
+npm install
 ```
 
-## Deployment
+## Variables d'environnement
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+Le projet lit les variables via `@nestjs/config` et `dotenv`.
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+```env
+DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/DBNAME
+ECDSA_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----..."
+ECDSA_PUBLIC_KEY="-----BEGIN PUBLIC KEY-----..."
+PORT=3001
+```
+
+Notes:
+
+- `ECDSA_PRIVATE_KEY` et `ECDSA_PUBLIC_KEY` sont obligatoires au demarrage (`src/crypto/crypto.service.ts`).
+- `PORT` est optionnel, fallback `3000` (`src/main.ts`).
+- Si le frontend tourne en local sur `3000`, definir `PORT=3001` pour eviter le conflit.
+
+## Lancer le projet
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+cd backend
+npm run start:dev
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+Build et execution production:
 
-## Resources
+```bash
+cd backend
+npm run build
+npm run start:prod
+```
 
-Check out a few resources that may come in handy when working with NestJS:
+## Scripts utiles
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+```bash
+cd backend
+npm run lint
+npm run test
+npm run test:e2e
+npm run test:cov
+```
 
-## Support
+## Endpoints actuellement exposes
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+- `POST /session` cree une session de verification (`assetId` requis)
+- `POST /asset`, `GET /asset`, `GET /asset/:id`, `PATCH /asset/:id`, `DELETE /asset/:id` (service placeholder)
 
-## Stay in touch
+Exemples de requetes manuelles: `test.http`.
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+## Etat actuel du scope MVP
 
-## License
+- Present: generation nonce + signature ECDSA + expiration 30s en session.
+- Partiel: domaine Prisma complet (`Event`, `Transfer`) mais routes/services non implementes.
+- Manquant: endpoint de verification session anti-replay, integration frontend avec l'API, parcours certificat complet.
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+## Reperes pour contribuer
+
+- Commencer par `src/session/session.service.ts` pour le flux principal.
+- Appliquer les changements de schema dans `prisma/schema.prisma` avant adaptation service/controller.
+- Garder les controllers fins et la logique dans les services.
